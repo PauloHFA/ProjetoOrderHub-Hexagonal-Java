@@ -4,8 +4,11 @@ import com.orderhub.adapters.out.inmemory.*;
 import com.orderhub.application.port.in.*;
 import com.orderhub.application.port.out.*;
 import com.orderhub.application.usecase.*;
+import com.orderhub.adapters.out.persistence.PedidoRepositoryJdbc;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Composition Root (ARQ-04, ARQ-63).
@@ -15,7 +18,14 @@ import org.springframework.context.annotation.Configuration;
 public class DependencyInjectionConfig {
 
     @Bean
-    public PedidoRepositoryInMemory pedidoRepository() {
+    @ConditionalOnProperty(name = "orderhub.repository.type", havingValue = "jdbc")
+    public PedidoRepository pedidoRepositoryJdbc(JdbcTemplate jdbcTemplate) {
+        return new PedidoRepositoryJdbc(jdbcTemplate);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "orderhub.repository.type", havingValue = "inmemory", matchIfMissing = true)
+    public PedidoRepository pedidoRepositoryInMemory() {
         return new PedidoRepositoryInMemory();
     }
 

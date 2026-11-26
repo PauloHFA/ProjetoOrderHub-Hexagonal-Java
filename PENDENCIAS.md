@@ -21,20 +21,19 @@
   - Anti-Corruption Layer (ACL) para Gateway de Pagamento (`GatewayDePagamentoACL`) convertendo contratos externos e isolando idempotência.
   - Transactional Outbox Relay (`OutboxRelay`) para publicação assíncrona de eventos em broker.
   - Simulador de notificações por e-mail (`EmailNotificador`).
+  - Adaptador de persistência relacional JDBC (`PedidoRepositoryJdbc`) com suporte configurável a PostgreSQL via `orderhub.repository.type=jdbc`.
 - **Esquema Relacional PostgreSQL (Flyway):**
   - Migration inicial `V1__create_initial_schema.sql` mapeando as 7 tabelas do sistema (`pedidos`, `pedido_itens`, `eventos_dominio`, `chaves_idempotencia`, `reservas_estoque`, `pagamentos`, `webhooks_pagamento`).
 - **Governança Automatizada & Testes:**
   - Fitness functions com **ArchUnit 1.3** (`ArchitectureFitnessTest`) validando estaticamente a Regra da Dependência.
-  - Suíte de **53 testes automatizados** (unitários, adaptadores, contratos e E2E) passando com 100% de sucesso.
+  - Suíte de **59 testes automatizados** (unitários, adaptadores, persistência JDBC, contratos e E2E) passando com 100% de sucesso.
 
 ---
 
 ## 🚀 2. Melhorias Futuras (Backlog de Engenharia)
 
-- [ ] **Adaptador Secundário de Persistência JDBC (`PedidoRepositoryJdbc`):**
-  - Implementar adaptador concreto de saída utilizando `NamedParameterJdbcTemplate` e Spring JDBC sobre as tabelas da migration `V1`, com seleção de profile (`inmemory` vs `postgres`).
 - [ ] **Testes de Integração com Testcontainers:**
-  - Adicionar teste de integração empacotado com Testcontainers (`PostgreSQLContainer`) para validar queries SQL reais e rollback transacional via JDBC.
+  - Adicionar teste de integração empacotado com Testcontainers (`PostgreSQLContainer`) para validar queries SQL reais e rollback transacional via JDBC sobre banco real.
 - [ ] **Broker de Mensageria Real (RabbitMQ / Kafka):**
   - Implementar driver AMQP concreto para a porta `OutboxRelay.MessageBroker` e consumidor de eventos com deduplicação atômica.
 - [ ] **Integração Real de Gateway de Pagamento (Stripe / Mercado Pago SDK):**
